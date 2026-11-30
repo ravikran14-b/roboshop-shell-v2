@@ -32,7 +32,7 @@ validate(){
 fi
 }
 
-total_time(){
+totaltime(){
     echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
     echo "$(timestamp) [INFO] ==== Script complated Execution ====" | tee -a $logs_file
 }
