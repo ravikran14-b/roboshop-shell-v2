@@ -11,15 +11,28 @@ if [ $user_id -ne 0 ]; then
 fi
 }
 
+
 mkdir -p $logs_folder
 
-echo "script started executing at $(date +"%F %T")"
+timestamp() {
+    date +"%F %T"
+}
+
+
+mkdir -p $logs_folder
+
+echo "$(timestamp) [INFO] ==== Script started Execution ====" | tee -a $logs_file
 
 validate(){
     if [ $1 -ne 0 ]; then
        echo "$2....FAILED" | tee -a $logs_file
        exit 1
-else 
+    else 
    echo "$2... SUCCESS" | tee -a $logs_file
 fi
+}
+
+total_time(){
+    echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
+    echo "$(timestamp) [INFO] ==== Script complated Execution ====" | tee -a $logs_file
 }

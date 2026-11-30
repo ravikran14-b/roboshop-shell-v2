@@ -1,4 +1,10 @@
+#!/bin/bash
+
 source ./common.sh
+
+check_root
+
+timestamp
 
 cp mongo.repo /etc/yum.repos.d/mongo.repo
 validate $? "Adding mongo repo"
@@ -16,3 +22,4 @@ validate $? "Updating remote connections to mongoDB"
 systemctl restart mongod
 validate $? "restarting mongodb service"
 
+total_time
