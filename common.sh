@@ -45,6 +45,30 @@ nodejs_setup(){
 
 }
 
+java_setup(){
+    dnf module enable maven:3.9 -y &>> $logs_file
+    dnf install maven java-25-openjdk-devel -y &>> $logs_file
+    validate $? "Installing java and maven"
+
+    # Now we need to select the java version this is manual script= alternatives --config java
+    # We have to give= alternatives --set java /usr/lib/jvm/java-25-openjdk/bin/java
+    # to check version= java --version
+
+    alternatives --set java "/usr/lib/jvm/java-25-openjdk/bin/java"
+    validate $? "Setting Java25 as default Java version"
+
+    echo "export JAVA_HOME=$(dirname $(dirname $(readlink -f /usr/bin/java)))" > /etc/profile.d/java.sh
+    source /etc/profile.d/java.sh
+    echo $JAVA_HOME
+    validate $? "Setting JAVA home under maven"
+
+    mvn clean package &>> $logs_file
+    validate $? "Installing dependencies"
+
+    mv target/shipping.jar shipping.jar &>> $logs_file
+    validate $? "Moving shipping.jar file"
+}
+
 app_setup(){
     id roboshop
     if [ $? -ne 0 ]; then
