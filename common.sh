@@ -69,6 +69,21 @@ java_setup(){
     validate $? "Moving shipping.jar file"
 }
 
+
+python_setup(){
+
+    dnf install python3.14 python3.14-pip -y  &>> $logs_file
+    python3.14 --version  &>> $logs_file
+    validate $? "Installing Python"
+
+    python3.14 -m venv /app/.venv &>> $logs_file
+    validate $? "Creating virtual environment"
+
+    /app/.venv/bin/pip install -r requirements.txt &>> $logs_file
+    validate $? "Installing dependencies"
+}
+
+
 app_setup(){
     id roboshop
     if [ $? -ne 0 ]; then
