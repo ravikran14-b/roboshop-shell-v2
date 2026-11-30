@@ -3,6 +3,8 @@
 user_id=$(id -u)
 logs_folder="/var/log/shell-practice"
 logs_file="${logs_folder}/$0.log"
+domain_name=ravi-devops.space
+scripts_dir=$( dirname "$(realpath "$0")")
 
 check_root(){
 if [ $user_id -ne 0 ]; then
@@ -73,7 +75,7 @@ app_setup(){
 
 systemd_setup(){
 
-   
+   script_name=$0
 
         sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/$app_name.service" &>> $logs_file
         cp "$scripts_dir/$app_name.service" "/etc/systemd/system/$app_name.service" &>> $logs_file
