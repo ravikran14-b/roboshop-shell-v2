@@ -35,6 +35,7 @@ validate(){
 }
 
 nodejs_setup(){
+    
     dnf module disable nodejs -y &>> $logs_file
     dnf module enable nodejs:24 -y &>> $logs_file
     dnf install nodejs -y &>> $logs_file
@@ -69,10 +70,9 @@ java_setup(){
     validate $? "Moving shipping.jar file"
 }
 
-
 python_setup(){
 
-    dnf install python3.14 python3.14-pip -y  &>> $logs_file
+     dnf install python3.14 python3.14-pip -y  &>> $logs_file
     python3.14 --version  &>> $logs_file
     validate $? "Installing Python"
 
@@ -81,9 +81,8 @@ python_setup(){
 
     /app/.venv/bin/pip install -r requirements.txt &>> $logs_file
     validate $? "Installing dependencies"
+
 }
-
-
 app_setup(){
     id roboshop
     if [ $? -ne 0 ]; then
