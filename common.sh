@@ -32,6 +32,55 @@ validate(){
 fi
 }
 
+nodejs_setup(){
+    dnf module disable nodejs -y &>> $logs_file
+dnf module enable nodejs:24 -y &>> $logs_file
+dnf install nodejs -y &>> $logs_file
+validate $? "Installing nodejs"
+
+npm install &>> $logs_file
+validate $? "Installing dependencies"
+
+}
+
+app_setup(){
+    id roboshop
+if [ $? -ne 0 ]; then
+useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop
+validate $? "Creating system user"
+
+else
+echo "$(timestamp) [INFO] ==== User already exists... SKIPPING ====" | tee -a $logs_file
+
+fi
+
+#adding this because if we run second time the code should not stuck and say files already exists (IDEMPOTENCY)
+rm -rf /app  &>> $logs_file
+rm /tmp/catalogue.zip &>> $logs_file
+validate $? "removing old code if exists"
+
+
+mkdir -p /app # -p Prevents errors if the directory already exists (idempotency)
+validate $? "Creating app directory"
+
+curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
+validate $? "Downloadting catalogue"
+
+cd /app
+unzip /tmp/catalogue.zip
+validate $? "Unzipping"
+}
+
+systemd_setup(){
+    sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/catalogue.service" &>> $logs_file
+cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service &>> $logs_file
+
+systemctl daemon-reload &>> $logs_file
+systemctl enable catalogue &>> $logs_file
+systemctl start catalogue &>> $logs_file
+validate $? "Starting and enabling catalogue service"
+}
+
 totaltime(){
     echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
     echo "$(timestamp) [INFO] ==== Script complated Execution ====" | tee -a $logs_file
